@@ -72,3 +72,34 @@ Here is an example of the timeitPro dashboard report:
 ## License
 
 GNU General Public License v3 (GPLv3)
+
+
+## Profiling tips and limitations
+
+- Use `runs=1` when the function has side effects, such as writing files, sending
+  requests, or modifying a database. With `runs=N`, the wrapped function is
+  executed N times and only the final return value is returned.
+- For repeatable comparisons, use the same input data and run the profiler under
+  similar system load. Other processes can affect the measurements.
+- Profiling adds overhead. Treat the reported values as diagnostic measurements,
+  not as exact production timings.
+- `cpu_usage_percent` is calculated from the Python process CPU-time delta divided
+  by elapsed wall-clock time. It can exceed 100% when multiple CPU cores are used.
+- `memory_usage_bytes` is the change in process RSS during the call; it can be
+  zero or negative when memory is released. `peak_memory_bytes` is the peak
+  traced Python allocation reported by `tracemalloc`, not total process memory.
+- The decorator writes a JSON report after each profiling session. Ensure the
+  current working directory is writable before running it.
+
+For a quick, quiet measurement:
+
+```python
+@timeit(runs=5, show_console=False, show_average=False)
+def calculate():
+    return sum(range(100_000))
+
+result = calculate()
+```
+
+The example above executes `calculate` five times, saves the measurements to a
+JSON log, and returns the result from the fifth execution.
